@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loze Launcher — Minecraft Java Edition on Android</title>
+<meta name="description" content="Loze Launcher is a modified build of Zalith Launcher 2 that runs Minecraft Java Edition on Android. Separate instances, mods and modpacks installed from inside the app, Microsoft and offline accounts, and an interface built for a phone held sideways.">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="theme-color" content="#0A0E11">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Loze Launcher — Minecraft Java Edition on Android">
+<meta property="og:description" content="A Zalith Launcher 2 fork for Android. One instance per setup, mods installed from inside the app, and an interface built for a phone held sideways.">
+<meta property="og:image" content="assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="cursor" aria-hidden="true"></div>
+
+<div class="rail-progress" aria-hidden="true">
+  <div class="rail-progress__cells" id="progressCells"></div>
+</div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="Loze Launcher, home">
+      <span class="brand__mark">
+        <svg viewBox="0 0 108 108" aria-hidden="true" focusable="false">
+          <use href="#mark"></use>
+        </svg>
+      </span>
+      <span class="brand__word">LOZE<em>LAUNCHER</em></span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#craft">Craft</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--ghost btn--sm" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">Source<span class="btn__ext" aria-hidden="true">↗</span></a>
+      <a class="btn btn--primary btn--sm magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">Download APK</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero" id="top">
+    <canvas id="scene" class="hero__scene" aria-hidden="true"></canvas>
+    <div class="hero__vignette" aria-hidden="true"></div>
+
+    <div class="hero__inner">
+      <p class="eyebrow hero__eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Zalith Launcher 2 fork<span class="hide-sm"> · Android</span> · GPL-3.0
+      </p>
+      <h1 class="hero__title">
+        <span class="line"><span>MINECRAFT JAVA</span></span>
+        <span class="line"><span>ON YOUR PHONE</span></span>
+      </h1>
+      <p class="hero__lede">
+        Loze Launcher runs Minecraft Java Edition on Android. Every version, loader
+        and mod set gets its own instance, mods install from inside the app, and the
+        whole interface is built for a phone held sideways.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
+          Download the APK
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+        </a>
+        <a class="btn btn--ghost btn--lg" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">
+          View the source
+          <span class="btn__ext" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <ul class="hero__meta">
+        <li><span class="mono">Landscape only</span></li>
+        <li><span class="mono">Free &amp; open source</span></li>
+        <li><span class="mono">No account needed to install</span></li>
+      </ul>
+    </div>
+
+    <a class="scroll-cue" href="#features" aria-label="Scroll to features">
+      <span class="mono">Scroll</span>
+      <span class="scroll-cue__bar" aria-hidden="true"><i></i></span>
+    </a>
+  </section>
+
+  <!-- ───────────────────────── marquee ───────────────────────── -->
+  <section class="strip" aria-label="What the launcher covers">
+    <div class="strip__row" data-dir="1">
+      <div class="strip__track">
+        <span>Instances</span><span class="sep">◆</span><span>Mods</span><span class="sep">◆</span><span>Modpacks</span><span class="sep">◆</span><span>Resource packs</span><span class="sep">◆</span><span>Shaders</span><span class="sep">◆</span><span>Saves</span><span class="sep">◆</span>
+        <span>Instances</span><span class="sep">◆</span><span>Mods</span><span class="sep">◆</span><span>Modpacks</span><span class="sep">◆</span><span>Resource packs</span><span class="sep">◆</span><span>Shaders</span><span class="sep">◆</span><span>Saves</span><span class="sep">◆</span>
+      </div>
+    </div>
+    <div class="strip__row strip__row--alt" data-dir="-1">
+      <div class="strip__track">
+        <span>Microsoft accounts</span><span class="sep">◆</span><span>Offline accounts</span><span class="sep">◆</span><span>Auth servers</span><span class="sep">◆</span><span>Skins</span><span class="sep">◆</span><span>Renderers</span><span class="sep">◆</span><span>Gamepads</span><span class="sep">◆</span><span>Java runtimes</span><span class="sep">◆</span>
+        <span>Microsoft accounts</span><span class="sep">◆</span><span>Offline accounts</span><span class="sep">◆</span><span>Auth servers</span><span class="sep">◆</span><span>Skins</span><span class="sep">◆</span><span>Renderers</span><span class="sep">◆</span><span>Gamepads</span><span class="sep">◆</span><span>Java runtimes</span><span class="sep">◆</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── features ───────────────────────── -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">01 — What it does</p>
+        <h2 class="h2">Built for how people<br>actually play</h2>
+      </header>
+
+      <div class="feat">
+        <div class="feat__visual" aria-hidden="true">
+          <div class="frame">
+            <div class="frame__inner">
+              <img class="shot is-on" data-shot="instances" src="assets/img/instances.webp" srcset="assets/img/instances-800.webp 800w, assets/img/instances.webp 1600w" sizes="(max-width: 900px) 90vw, 48vw" alt="" loading="lazy" decoding="async" width="1600" height="738">
+              <img class="shot" data-shot="download" src="assets/img/download.webp" srcset="assets/img/download-800.webp 800w, assets/img/download.webp 1600w" sizes="(max-width: 900px) 90vw, 48vw" alt="" loading="lazy" decoding="async" width="1600" height="738">
+              <img class="shot" data-shot="account" src="assets/img/account.webp" srcset="assets/img/account-800.webp 800w, assets/img/account.webp 1600w" sizes="(max-width: 900px) 90vw, 48vw" alt="" loading="lazy" decoding="async" width="1600" height="738">
+              <img class="shot" data-shot="settings" src="assets/img/settings.webp" srcset="assets/img/settings-800.webp 800w, assets/img/settings.webp 1600w" sizes="(max-width: 900px) 90vw, 48vw" alt="" loading="lazy" decoding="async" width="1600" height="738">
+            </div>
+          </div>
+        </div>
+
+        <ol class="feat__steps">
+          <li class="step is-on" data-shot="instances">
+            <span class="step__n mono">01</span>
+            <h3 class="h3">One instance per setup</h3>
+            <p>Keep a vanilla install for one world and a modded one for another. Each instance carries its own game path, memory, renderer config and icon, and the list filters by vanilla or mod loader with counts.</p>
+            <ul class="ticks">
+              <li>Pinned, reorderable instance rows</li>
+              <li>Export an instance as a package</li>
+              <li>Per-instance game and renderer settings</li>
+            </ul>
+            <div class="step__media">
+              <img src="assets/img/instances-800.webp" alt="Instances screen: category chips, instance rows with play and menu keys" loading="lazy" decoding="async" width="800" height="369">
+            </div>
+          </li>
+
+          <li class="step" data-shot="download">
+            <span class="step__n mono">02</span>
+            <h3 class="h3">Install mods without leaving</h3>
+            <p>Search the mod, modpack, resource pack, shader and save catalogues from inside the launcher, or paste a project link. Every download runs in the task list with progress you can watch and cancel.</p>
+            <ul class="ticks">
+              <li>Seven categories plus favorites</li>
+              <li>Filter by game version and loader</li>
+              <li>Background downloads, visible progress</li>
+            </ul>
+            <div class="step__media">
+              <img src="assets/img/download-800.webp" alt="Download screen: search field, category chips and result rows" loading="lazy" decoding="async" width="800" height="369">
+            </div>
+          </li>
+
+          <li class="step" data-shot="account">
+            <span class="step__n mono">03</span>
+            <h3 class="h3">Your accounts, your skins</h3>
+            <p>Sign in with Microsoft through the browser flow, add an offline account for single player, or point the launcher at your own auth server. Skins and wardrobe live on the account screen with the 3D model.</p>
+            <ul class="ticks">
+              <li>Microsoft, offline and auth-server accounts</li>
+              <li>Switch accounts in one tap</li>
+              <li>Skin and wardrobe viewer</li>
+            </ul>
+            <div class="step__media">
+              <img src="assets/img/account-800.webp" alt="Account screen: skin figure with name and account rows" loading="lazy" decoding="async" width="800" height="369">
+            </div>
+          </li>
+
+          <li class="step" data-shot="settings">
+            <span class="step__n mono">04</span>
+            <h3 class="h3">Tuned for the device in your hand</h3>
+            <p>Pick the renderer that suits your GPU, set memory and JVM arguments, install a Java runtime, then map touch controls or a gamepad. Every setting sits behind one two-pane screen.</p>
+            <ul class="ticks">
+              <li>Freedreno, Zink and Virgl renderers</li>
+              <li>Control layouts, joystick styles, sensitivity</li>
+              <li>Gamepad mapping, deadzone, vibration</li>
+            </ul>
+            <div class="step__media">
+              <img src="assets/img/settings-800.webp" alt="Settings screen: eight groups on the left, controls on the right" loading="lazy" decoding="async" width="800" height="369">
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── screens ───────────────────────── -->
+  <section class="screens" id="screens">
+    <div class="wrap">
+      <header class="section-head section-head--row reveal">
+        <div>
+          <p class="eyebrow">02 — The app</p>
+          <h2 class="h2">Every screen,<br>held sideways</h2>
+        </div>
+        <div class="screens__nav">
+          <button class="key" id="railPrev" type="button" aria-label="Previous screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+          </button>
+          <button class="key" id="railNext" type="button" aria-label="Next screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <div class="rail" id="rail" tabindex="0" role="region" aria-label="App screens, scroll horizontally">
+      <div class="rail__pad"></div>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/home.webp" srcset="assets/img/home-800.webp 800w, assets/img/home.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Launch focus home screen with the instance name, ready state, LAUNCH GAME button, three instance tiles and a live download row" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">01</span> Launch focus</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/home-grid.webp" srcset="assets/img/home-grid-800.webp 800w, assets/img/home-grid.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Home card grid: movable version and server cards with launch keys" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">02</span> Card grid</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/instances.webp" srcset="assets/img/instances-800.webp 800w, assets/img/instances.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Instances screen with category chips and instance rows" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">03</span> Instances</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/instance.webp" srcset="assets/img/instance-800.webp 800w, assets/img/instance.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Instance detail screen with launch button, Content, Files and Instance settings rows" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">04</span> Instance detail</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/download.webp" srcset="assets/img/download-800.webp 800w, assets/img/download.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Download screen with search, category chips and result rows" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">05</span> Download</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/settings.webp" srcset="assets/img/settings-800.webp 800w, assets/img/settings.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Settings screen with eight groups and the selected group's controls" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">06</span> Settings</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/account.webp" srcset="assets/img/account-800.webp 800w, assets/img/account.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Account screen with the skin figure and account rows" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">07</span> Account</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/welcome.webp" srcset="assets/img/welcome-800.webp 800w, assets/img/welcome.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="First run screen with the Loze mark, Start setup and Restore backup" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">08</span> First run</figcaption>
+      </figure>
+
+      <figure class="card">
+        <div class="frame frame--sm"><div class="frame__inner">
+          <img src="assets/img/menu.webp" srcset="assets/img/menu-800.webp 800w, assets/img/menu.webp 1600w" sizes="(max-width: 720px) 86vw, 620px" alt="Instance menu with nine actions in a three by three grid" loading="lazy" decoding="async" width="1600" height="738">
+        </div></div>
+        <figcaption><span class="mono">09</span> Instance menu</figcaption>
+      </figure>
+
+      <div class="rail__pad"></div>
+    </div>
+    <div class="wrap"><div class="rail__bar" aria-hidden="true"><i id="railBar"></i></div></div>
+  </section>
+
+  <!-- ───────────────────────── craft ───────────────────────── -->
+  <section class="craft" id="craft">
+    <div class="wrap craft__grid">
+      <div class="craft__copy">
+        <p class="eyebrow reveal">03 — Craft</p>
+        <h2 class="h2 reveal">Every pixel<br>is a slab</h2>
+        <p class="reveal">The interface is not a stock Material shell with a coat of paint. Panels, rows and keys are rectangles with one corner cut, the same cut as the block in the mark. Cyan means one thing only: this is where you press.</p>
+
+        <ul class="rules">
+          <li class="reveal">
+            <span class="rules__k mono">R0</span>
+            <div><h4>Radius zero</h4><p>No pills, no rounds. One corner cut per element, 16dp on panels and 11dp on chips.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="rules__k mono">48dp</span>
+            <div><h4>Everything is thumb-sized</h4><p>Rows run 56 to 58dp tall, the launch button is 64dp, keys are 48dp square with 8dp between them.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="rules__k mono">12sp</span>
+            <div><h4>A type floor, not a ceiling</h4><p>Four sizes only: 26, 17, 15 and 12. Nothing on any screen goes below 12sp.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="rules__k mono">120ms</span>
+            <div><h4>Motion that gets out of the way</h4><p>Screen changes are a 120ms horizontal wipe, no fade. Progress is a 15-cell segmented bar, not a spinner.</p></div>
+          </li>
+        </ul>
+
+        <div class="swatches reveal" aria-label="Palette">
+          <div class="swatch" style="--c:#0A0E11"><span class="swatch__chip"></span><span class="swatch__n">Ink</span><span class="swatch__h mono">#0A0E11</span></div>
+          <div class="swatch" style="--c:#10161A"><span class="swatch__chip"></span><span class="swatch__n">Plate</span><span class="swatch__h mono">#10161A</span></div>
+          <div class="swatch" style="--c:#161E24"><span class="swatch__chip"></span><span class="swatch__n">Raised</span><span class="swatch__h mono">#161E24</span></div>
+          <div class="swatch" style="--c:#12DCF2"><span class="swatch__chip"></span><span class="swatch__n">Cyan</span><span class="swatch__h mono">#12DCF2</span></div>
+          <div class="swatch" style="--c:#0A7E92"><span class="swatch__chip"></span><span class="swatch__n">Deep</span><span class="swatch__h mono">#0A7E92</span></div>
+          <div class="swatch" style="--c:#7ED957"><span class="swatch__chip"></span><span class="swatch__n">Grass</span><span class="swatch__h mono">#7ED957</span></div>
+          <div class="swatch" style="--c:#FF6B6B"><span class="swatch__chip"></span><span class="swatch__n">Alert</span><span class="swatch__h mono">#FF6B6B</span></div>
+        </div>
+      </div>
+
+      <figure class="craft__fig reveal">
+        <div class="frame">
+          <div class="frame__inner">
+            <img src="assets/img/design.webp" srcset="assets/img/design-800.webp 800w, assets/img/design.webp 1600w" sizes="(max-width: 900px) 92vw, 52vw" alt="Design sheet: the colour palette, the slab anatomy, the type scale and the touch rules" loading="lazy" decoding="async" width="1600" height="738">
+          </div>
+        </div>
+        <figcaption class="mono">Palette, type scale and slab anatomy, from the app's own design sheet</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── download ───────────────────────── -->
+  <section class="download" id="download">
+    <div class="wrap">
+      <div class="dl reveal">
+        <div class="dl__glow" aria-hidden="true"></div>
+        <div class="dl__copy">
+          <p class="eyebrow">04 — Download</p>
+          <h2 class="h2">Ready to launch?</h2>
+          <p class="dl__lede">The APK is published on the project's GitHub releases page. Download it on your phone, allow the install, sign in or add an offline account, and start a game.</p>
+          <div class="dl__actions">
+            <a class="btn btn--primary btn--lg magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
+              Download the APK
+              <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">Releases &amp; source<span class="btn__ext" aria-hidden="true">↗</span></a>
+          </div>
+          <p class="dl__note mono">Android · landscape · GPL-3.0 · free</p>
+        </div>
+
+        <ol class="dl__steps">
+          <li><span class="mono">01</span><div><h4>Download on the phone</h4><p>Open the releases page in your phone's browser and take the latest APK.</p></div></li>
+          <li><span class="mono">02</span><div><h4>Allow the install</h4><p>Android asks once whether your browser may install apps. Say yes, then finish the install.</p></div></li>
+          <li><span class="mono">03</span><div><h4>Hold it sideways</h4><p>Sign in with Microsoft or add an offline account, pick an instance, press launch.</p></div></li>
+        </ol>
+      </div>
+
+      <p class="disclaimer">
+        Loze Launcher is an unofficial, modified build of <a href="https://github.com/ZalithLauncher/ZalithLauncher2" target="_blank" rel="noopener">Zalith Launcher 2</a>, released under the GPL-3.0.
+        It is not affiliated with, endorsed by or supported by Mojang Studios, Microsoft, or the Zalith Launcher project.
+        Minecraft is a trademark of Mojang Synergies AB. You need a copy of Minecraft: Java Edition to play.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <span class="brand__mark">
+        <svg viewBox="0 0 108 108" aria-hidden="true" focusable="false"><use href="#mark"></use></svg>
+      </span>
+      <span class="mono">Loze Launcher</span>
+    </div>
+    <nav class="foot__links" aria-label="Elsewhere">
+      <a href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Almohamady1832/Loze-Launcher/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/Almohamady1832/Loze-Launcher/issues" target="_blank" rel="noopener">Issues</a>
+    </nav>
+    <p class="foot__note mono">Built by the Loze project</p>
+  </div>
+</footer>
+
+<!-- inline mark definition -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 108 108">
+    <path fill="#7BE8F8" d="M 31.47,35.83 L 42.45,35.83 L 49.09,31.00 L 38.11,31.00 Z"/>
+    <path fill="#0A7E92" d="M 42.45,35.83 L 42.45,66.57 L 49.09,61.74 L 49.09,31.00 Z"/>
+    <path fill="#7BE8F8" d="M 42.45,66.57 L 69.89,66.57 L 76.53,61.74 L 49.09,61.74 Z"/>
+    <path fill="#0A7E92" d="M 69.89,66.57 L 69.89,77.00 L 76.53,72.17 L 76.53,61.74 Z"/>
+    <path fill="#FFFFFF" d="M 53.25,41.19 L 71.92,41.19 L 71.92,59.86 L 61.93,67.12 L 43.27,67.12 L 43.27,48.46 Z"/>
+    <path fill="#6B4526" d="M 70.64,59.36 L 61.56,65.97 L 61.56,48.95 L 70.64,42.35 Z"/>
+    <path fill="#8B5E33" d="M 44.54,65.97 L 61.56,65.97 L 61.56,48.95 L 44.54,48.95 Z"/>
+    <path fill="#3E7F26" d="M 70.64,45.75 L 61.56,52.35 L 61.56,48.95 L 70.64,42.35 Z"/>
+    <path fill="#5DAF3C" d="M 44.54,52.35 L 61.56,52.35 L 61.56,48.95 L 44.54,48.95 Z"/>
+    <path fill="#5DAF3C" d="M 45.74,55.59 L 47.69,55.59 L 47.69,52.35 L 45.74,52.35 Z"/>
+    <path fill="#5DAF3C" d="M 49.48,55.59 L 51.44,55.59 L 51.44,52.35 L 49.48,52.35 Z"/>
+    <path fill="#5DAF3C" d="M 53.39,55.59 L 55.35,55.59 L 55.35,52.35 L 53.39,52.35 Z"/>
+    <path fill="#5DAF3C" d="M 57.14,55.59 L 59.09,55.59 L 59.09,52.35 L 57.14,52.35 Z"/>
+    <path fill="#7ED957" d="M 53.62,42.35 L 70.64,42.35 L 61.56,48.95 L 44.54,48.95 Z"/>
+    <path fill="#12DCF2" d="M 31.47,35.83 L 42.45,35.83 L 42.45,66.57 L 69.89,66.57 L 69.89,77.00 L 31.47,77.00 Z"/>
+  </symbol>
+</svg>
+
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
