@@ -601,6 +601,40 @@ private fun customDark(
     )
 }
 
+/**
+ * The Loze palette, applied to everything Material draws.
+ *
+ * The design fixes one palette: ink, plate, raised plate, cyan for state and the
+ * primary action, grass for ready, red for destructive. Upstream's colour-theme
+ * setting still exists, but the launcher's own surfaces stay this.
+ */
+private val lozeDark = darkColorScheme(
+    primary = SlabCyan,
+    onPrimary = SlabOnCyan,
+    primaryContainer = SlabRaised,
+    onPrimaryContainer = SlabText,
+    secondary = SlabGrass,
+    onSecondary = SlabInk,
+    secondaryContainer = SlabRaised,
+    onSecondaryContainer = SlabText,
+    tertiary = SlabCyan,
+    onTertiary = SlabOnCyan,
+    background = SlabInk,
+    onBackground = SlabText,
+    surface = SlabPlate,
+    onSurface = SlabText,
+    surfaceVariant = SlabRaised,
+    onSurfaceVariant = SlabMuted,
+    surfaceContainer = SlabPlate,
+    surfaceContainerLow = SlabInk,
+    surfaceContainerHigh = SlabRaised,
+    surfaceContainerHighest = SlabRaised,
+    outline = SlabMuted,
+    outlineVariant = SlabLine,
+    error = SlabRed,
+    onError = SlabInk
+)
+
 @Composable
 fun ZalithLauncherTheme(
     darkTheme: Boolean = isLauncherInDarkTheme(),
@@ -617,43 +651,8 @@ fun ZalithLauncherTheme(
 
     val context = LocalContext.current
 
-    val targetColorScheme = remember(darkTheme, dynamicColor, colorTheme, customColor, customPaletteStyle) {
-        when {
-            dynamicColor && colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-
-            darkTheme -> when (colorTheme) {
-                ColorThemeType.EMBERMIRE -> embermireDark
-                ColorThemeType.VELVET_ROSE -> velvetRoseDark
-                ColorThemeType.MISTWAVE -> mistwaveDark
-                ColorThemeType.GLACIER -> glacierDark
-                ColorThemeType.VERDANTFIELD -> verdantFieldDark
-                ColorThemeType.URBAN_ASH -> urbanAshDark
-                ColorThemeType.VERDANT_DAWN -> verdantDawnDark
-                ColorThemeType.CUSTOM -> customDark(
-                    color = customColor,
-                    style = customPaletteStyle
-                )
-                else -> embermireDark
-            }
-
-            else -> when (colorTheme) {
-                ColorThemeType.EMBERMIRE -> embermireLight
-                ColorThemeType.VELVET_ROSE -> velvetRoseLight
-                ColorThemeType.MISTWAVE -> mistwaveLight
-                ColorThemeType.GLACIER -> glacierLight
-                ColorThemeType.VERDANTFIELD -> verdantFieldLight
-                ColorThemeType.URBAN_ASH -> urbanAshLight
-                ColorThemeType.VERDANT_DAWN -> verdantDawnLight
-                ColorThemeType.CUSTOM -> customLight(
-                    color = customColor,
-                    style = customPaletteStyle
-                )
-                else -> embermireLight
-            }
-        }
-    }
+    // Loze has one palette. The colour-theme setting no longer changes the look.
+    val targetColorScheme: ColorScheme = lozeDark
 
     var currentDarkTheme by remember { mutableStateOf(darkTheme) }
     var currentDisplayScheme by remember { mutableStateOf(targetColorScheme) }
@@ -683,6 +682,7 @@ fun ZalithLauncherTheme(
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
+            shapes = AppShapes,
             typography = AppTypography,
             content = content
         )

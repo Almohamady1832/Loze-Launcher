@@ -57,6 +57,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.itemColor
+import com.movtery.zalithlauncher.ui.theme.SlabTagShape
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
 
@@ -148,7 +149,7 @@ fun LittleTextLabel(
     singleLine: Boolean = true,
     color: Color = MaterialTheme.colorScheme.tertiary,
     contentColor: Color = MaterialTheme.colorScheme.onTertiary,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = SlabTagShape,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium
 ) {
     Surface(
@@ -157,10 +158,10 @@ fun LittleTextLabel(
         contentColor = contentColor,
         shape = shape
     ) {
+        // No marquee on a short tag. basicMarquee draws its text outside its own
+        // bounds, so a tag sitting next to a version number slid left and covered it.
         Text(
-            modifier = Modifier
-                .let { if (singleLine) it.marquee() else it }
-                .padding(horizontal = 4.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
             text = text,
             style = textStyle,
             maxLines = if (singleLine) 1 else Int.MAX_VALUE

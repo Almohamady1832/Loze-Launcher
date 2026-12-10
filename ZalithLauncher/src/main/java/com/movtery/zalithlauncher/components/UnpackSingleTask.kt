@@ -66,7 +66,12 @@ abstract class UnpackSingleTask(
 
         return try {
             val ignoredMetadata = setOf(ASSET_MANIFEST_FILE, LEGACY_VERSION_FILE)
-            if (verifyComponentDirectory(dir, files, ignoredMetadata)) {
+            val stamp = componentStamp(files)
+            if (readVerifiedStamp(rootDir, fileDirName) == stamp && componentFilesPresent(dir, files)) {
+                Logger.info(TAG, "$fileDirName: unchanged since the last verified install, skipping the SHA-1 pass")
+                InstallableItem.State.FINISHED
+            } else if (verifyComponentDirectory(dir, files, ignoredMetadata)) {
+                writeVerifiedStamp(rootDir, fileDirName, files)
                 Logger.info(TAG, "$fileDirName: Pack passed SHA-1 verification, continuing...")
                 InstallableItem.State.FINISHED
             } else {
@@ -128,6 +133,7 @@ abstract class UnpackSingleTask(
                 throw IOException("Staged component failed SHA-1 verification: $fileDirName")
             }
             commitComponent(target, staging, backup)
+            writeVerifiedStamp(rootDir, fileDirName, files)
             Logger.info(TAG, "$fileDirName: unpacked and verified ${files.size} files")
         } finally {
             if (staging.exists()) {

@@ -57,6 +57,11 @@ import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.animated
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
+import com.movtery.zalithlauncher.ui.theme.SlabKeyShape
+import com.movtery.zalithlauncher.ui.theme.SlabPanelShape
+import com.movtery.zalithlauncher.ui.theme.SlabPlate
+import com.movtery.zalithlauncher.ui.theme.SlabPrimaryButton
+import com.movtery.zalithlauncher.ui.theme.SlabText
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -132,21 +137,19 @@ private fun ActionMenu(
             )
         }
 
-        ScalingActionButton(
+        SlabPrimaryButton(
+            height = 56.dp,
             enabled = !installing && states.any {
                 it == InstallableItem.State.NOT_STARTED ||
                 it == InstallableItem.State.PENDING ||
                 it == InstallableItem.State.FAILED
             },
             modifier = Modifier.fillMaxWidth(),
+            text = stringResource(
+                if (hasFailed) R.string.generic_retry else R.string.splash_screen_agree
+            ),
             onClick = onAgreeClick
-        ) {
-            MarqueeText(
-                text = stringResource(
-                    if (hasFailed) R.string.generic_retry else R.string.splash_screen_agree
-                )
-            )
-        }
+        )
     }
 }
 
@@ -161,7 +164,7 @@ private fun UnpackTaskList(
     BackgroundCard(
         modifier = modifier.animated(ctx),
         influencedByBackground = false,
-        shape = MaterialTheme.shapes.extraLarge
+        shape = SlabPanelShape
     ) {
         val scrollState = rememberLazyListState()
         LazyColumn(
@@ -194,9 +197,9 @@ private fun TaskItem(
 
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = itemColor(),
-        contentColor = onItemColor(),
+        shape = SlabKeyShape,
+        color = SlabPlate,
+        contentColor = SlabText,
     ) {
         Row {
             Column(

@@ -19,6 +19,8 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
@@ -68,6 +71,10 @@ import com.movtery.zalithlauncher.ui.screens.content.download.addon.search.Searc
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
+import com.movtery.zalithlauncher.ui.theme.LozeDisplay
+import com.movtery.zalithlauncher.ui.components.EdgeDirection
+import com.movtery.zalithlauncher.ui.theme.SlabChip
+import com.movtery.zalithlauncher.ui.theme.SlabText
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -135,12 +142,10 @@ fun DownloadScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible: Boolean ->
-        Row(modifier = Modifier.fillMaxSize()) {
-            TabMenu(
-                modifier = Modifier.fillMaxHeight(),
-                isVisible = isVisible,
+        Column(modifier = Modifier.fillMaxSize()) {
+            DownloadHeader(
                 backStack = key.backStack,
-                backScreenViewModel = backScreenViewModel,
+                backScreenViewModel = backScreenViewModel
             )
 
             NavigationUI(
@@ -149,8 +154,66 @@ fun DownloadScreen(
                 eventViewModel = eventViewModel,
                 modpackImportViewModel = modpackImportViewModel,
                 submitError = submitError,
-                modifier = Modifier.fillMaxHeight()
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
+        }
+    }
+}
+
+/**
+ * The categories as one row of chips instead of a vertical rail, so the list keeps
+ * the full width of a phone held sideways.
+ */
+@Composable
+private fun DownloadHeader(
+    backStack: NavBackStack<TitledNavKey>,
+    backScreenViewModel: ScreenBackStackViewModel
+) {
+    val items = listOf(
+        Pair(backScreenViewModel.downloadGameScreen, R.string.download_category_game),
+        Pair(backScreenViewModel.downloadModScreen, R.string.download_category_mod),
+        Pair(backScreenViewModel.downloadModPackScreen, R.string.download_category_modpack),
+        Pair(backScreenViewModel.downloadShadersScreen, R.string.download_category_shaders),
+        Pair(backScreenViewModel.downloadResourcePackScreen, R.string.download_category_resource_pack),
+        Pair(backScreenViewModel.downloadSavesScreen, R.string.download_category_saves),
+        Pair(backScreenViewModel.downloadFavoritesScreen, R.string.download_category_favorites),
+        Pair(NormalNavKey.SearchId, R.string.download_category_by_id)
+    )
+
+    val current = backScreenViewModel.downloadScreen.currentKey
+    val scroll = rememberScrollState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.loze_rail_download),
+            style = LozeDisplay,
+            color = SlabText
+        )
+
+        // The row scrolls; the fade at each end says so, instead of the next key
+        // looking chopped off at the edge.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fadeEdge(
+                    state = scroll,
+                    direction = EdgeDirection.Horizontal
+                )
+                .horizontalScroll(scroll),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items.forEach { (screenKey, label) ->
+                SlabChip(
+                    text = stringResource(label),
+                    selected = current === screenKey,
+                    onClick = { backStack.navigateOnce(screenKey) }
+                )
+            }
         }
     }
 }

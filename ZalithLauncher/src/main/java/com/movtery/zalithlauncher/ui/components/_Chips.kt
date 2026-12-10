@@ -38,6 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.SlabKeyShape
+import com.movtery.zalithlauncher.ui.theme.SlabOnCyan
+import com.movtery.zalithlauncher.ui.theme.SlabCyan
 
 /**
  * A composable that displays a checkable chip, visually similar to a [FilterChip].
@@ -50,8 +53,15 @@ fun CheckChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = FilterChipDefaults.shape,
-    colors: SelectableChipColors = FilterChipDefaults.filterChipColors(),
+    // Slab, like every other control; Material hardcodes an 8dp rounded chip.
+    shape: Shape = SlabKeyShape,
+    // A selected filter is state, so it reads cyan like every other selected
+    // control in the app instead of Material's tinted surface.
+    colors: SelectableChipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = SlabCyan,
+        selectedLabelColor = SlabOnCyan,
+        selectedLeadingIconColor = SlabOnCyan
+    ),
     elevation: SelectableChipElevation? = FilterChipDefaults.filterChipElevation(),
     border: BorderStroke? = FilterChipDefaults.filterChipBorder(enabled, selected),
     interactionSource: MutableInteractionSource? = null

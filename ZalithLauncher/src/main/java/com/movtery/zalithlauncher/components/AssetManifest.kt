@@ -168,3 +168,47 @@ suspend fun verifyComponentDirectory(
         .toSet()
     return actualPaths == expectedPaths
 }
+
+/**
+ * Loze: cheap startup check.
+ *
+ * Upstream hashes every installed component file on every launch, which on a
+ * phone means hashing hundreds of megabytes of extracted runtimes before the
+ * home screen appears. After one successful full verification we drop a stamp
+ * derived from the asset manifest itself (every path, size and sha1). The next
+ * launch only has to compare the stamp and the file sizes, so the hashing pass
+ * stops being something the user waits for.
+ */
+const val VERIFIED_STAMP_DIR = ".loze-stamps"
+
+fun componentStamp(files: List<ComponentFile>): String {
+    var h = 1125899906842597L
+    files.forEach { f ->
+        f.outputPath.forEach { c -> h = 31 * h + c.code }
+        h = 31 * h + f.size
+        f.sha1.forEach { c -> h = 31 * h + c.code }
+    }
+    return "${files.size}-${java.lang.Long.toHexString(h)}"
+}
+
+fun stampFileFor(rootDir: File, name: String): File = File(File(rootDir, VERIFIED_STAMP_DIR), name)
+
+fun readVerifiedStamp(rootDir: File, name: String): String? =
+    runCatching { stampFileFor(rootDir, name).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
+
+fun writeVerifiedStamp(rootDir: File, name: String, files: List<ComponentFile>) {
+    runCatching {
+        val stamp = stampFileFor(rootDir, name)
+        stamp.parentFile?.mkdirs()
+        stamp.writeText(componentStamp(files))
+    }
+}
+
+/** Presence and size only: never hashes. */
+fun componentFilesPresent(directory: File, files: List<ComponentFile>): Boolean {
+    if (!directory.isDirectory) return false
+    return files.all { expected ->
+        val file = File(directory, expected.outputPath)
+        file.isFile && file.length() == expected.size
+    }
+}

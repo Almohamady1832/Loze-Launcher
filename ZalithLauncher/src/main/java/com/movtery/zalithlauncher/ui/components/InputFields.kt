@@ -70,6 +70,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
+import com.movtery.zalithlauncher.ui.theme.SlabKeyShape
 import com.movtery.zalithlauncher.utils.string.toSingleLine
 
 @Composable
@@ -81,7 +82,8 @@ fun SimpleTextInputField(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    shape: Shape = RoundedCornerShape(percent = 50),
+    // Slab, not a pill: nothing in this app is round.
+    shape: Shape = SlabKeyShape,
     blur: Int = LauncherSettings.backgroundBlur.state,
     contextPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     textStyle: TextStyle = TextStyle(color = contentColor).copy(fontSize = 12.sp),

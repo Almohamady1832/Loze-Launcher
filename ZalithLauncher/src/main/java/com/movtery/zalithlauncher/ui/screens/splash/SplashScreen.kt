@@ -20,6 +20,15 @@ package com.movtery.zalithlauncher.ui.screens.splash
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.LozeLabel
+import com.movtery.zalithlauncher.ui.theme.SlabMuted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -54,7 +63,8 @@ fun SplashScreen(
     screenViewModel: SplashBackStackViewModel
 ) {
     NavStateHost(rootKey = screenViewModel.splashScreen) {
-        NavigationUI(
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavigationUI(
             modifier = Modifier.fillMaxSize(),
             startAllTask = startAllTask,
             onWelcomeFinished = onWelcomeFinished,
@@ -63,6 +73,15 @@ fun SplashScreen(
             unpackItems = unpackItems,
             screenViewModel = screenViewModel
         )
+            Text(
+                text = stringResource(R.string.loze_unofficial_notice),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp),
+                style = LozeLabel,
+                color = SlabMuted
+            )
+        }
     }
 }
 

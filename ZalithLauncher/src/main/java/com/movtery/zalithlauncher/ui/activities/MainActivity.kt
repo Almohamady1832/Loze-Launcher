@@ -23,6 +23,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -94,6 +95,7 @@ import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.isChinese
+import com.movtery.zalithlauncher.utils.StartupTrace
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.openLink
 import com.movtery.zalithlauncher.utils.network.openLinkInternal
@@ -213,14 +215,22 @@ class MainActivity : BaseAppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        StartupTrace.mark("MainActivity.onCreate start")
         //处理外部导入
         val isImporting = handleImportIfNeeded(intent)
 
         //加载渲染器
         Renderers.init()
+        StartupTrace.mark("renderers loaded")
         //加载插件
         PluginLoader.loadAllPlugins(this, false)
+        StartupTrace.mark("plugins loaded")
         refreshData()
+        StartupTrace.mark("data refreshed")
+        // The first frame this activity draws is the number the user actually feels.
+        Choreographer.getInstance().postFrameCallback {
+            StartupTrace.mark("MainActivity first frame")
+        }
 
         //注册文件管理器事件监听
         fmEventRegistrar = FileManagerEventRegistrar(this, ::onFileManagerEvent).also { it.start() }

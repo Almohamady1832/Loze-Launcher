@@ -80,6 +80,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.LozeBody
+import com.movtery.zalithlauncher.ui.theme.LozeDisplay
+import com.movtery.zalithlauncher.ui.theme.LozeLabel
+import com.movtery.zalithlauncher.ui.theme.SlabPrimaryButton
+import com.movtery.zalithlauncher.ui.theme.SlabCyan
+import com.movtery.zalithlauncher.ui.theme.SlabMuted
+import com.movtery.zalithlauncher.ui.theme.SlabText
 import com.movtery.zalithlauncher.legal.AvailableAgreement
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
@@ -154,39 +161,54 @@ fun WelcomeScreen(
                     )
                 }
                 ScreenType.Phone -> {
-                    // 手机横板布局
-                    val availableWidth = minOf(maxWidth, 1280.dp) - 60.dp
-                    val terminalWidth = availableWidth * (1.35f / 2.35f) - 20.dp
-
-                    Row(
+                    // One column: the mark and the name, the one button that starts
+                    // the app, and the licence lines. The agreement checkbox and the
+                    // document links stay, because they are a legal requirement.
+                    Column(
                         modifier = Modifier
-                            .widthIn(max = 1280.dp)
+                            .widthIn(max = 900.dp)
                             .fillMaxSize()
-                            .padding(all = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(20.dp)
+                            .padding(horizontal = 24.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
-                        // 终端卡片布局
-                        WelcomeTerminal(
-                            isVisible = isVisible,
-                            modifier = Modifier
-                                .width(terminalWidth)
-                                .fillMaxHeight()
-                                .welcomeEntrance(isVisible = isVisible)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(18.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.ic_splash_mark),
+                                contentDescription = null,
+                                modifier = Modifier.size(64.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = BuildKeys.LAUNCHER_NAME,
+                                    style = LozeDisplay,
+                                    color = SlabText
+                                )
+                                Text(
+                                    text = stringResource(R.string.loze_welcome_tagline),
+                                    style = LozeBody,
+                                    color = SlabMuted
+                                )
+                            }
+                        }
+
+                        SlabPrimaryButton(
+                            text = stringResource(R.string.loze_welcome_start),
+                            painter = painterResource(R.drawable.ic_play_arrow_filled),
+                            contentDescription = null,
+                            enabled = (!agreementRequired || agreementChecked) && !started,
+                            onClick = onStart
                         )
 
-                        WelcomeInformation(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .welcomeEntrance(isVisible = isVisible, delayMillis = 300)
-                                .padding(vertical = 4.dp),
-                            started = started,
-                            onStart = onStart,
+                        WelcomeIntroduction(
                             availableAgreement = availableAgreement,
-                            agreementRequired = agreementRequired,
                             agreementChecked = agreementChecked,
                             onAgreementCheckedChange = { agreementChecked = it },
                             onAgreementRequiredChange = { agreementRequired = it },
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -613,7 +635,7 @@ private fun ProductBanner(
     ) {
         Image(
             modifier = Modifier.size(if (compact) 36.dp else 52.dp),
-            painter = painterResource(R.drawable.img_launcher),
+            painter = painterResource(R.drawable.ic_splash_mark),
             contentDescription = null
         )
 
@@ -693,6 +715,24 @@ private fun WelcomeIntroduction(
                 Text(
                     text = stringResource(R.string.welcome_screen_intro_core),
                     lineHeight = if (compact) 20.sp else 26.sp
+                )
+            }
+
+            // GPLv3 section 7, upstream's own additional term: a modified version must
+            // say so on its startup screen. This is that line.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.loze_unofficial_notice),
+                    style = LozeLabel,
+                    color = SlabCyan
+                )
+                Text(
+                    text = stringResource(R.string.loze_upstream_credit),
+                    style = LozeLabel,
+                    color = SlabMuted
                 )
             }
 

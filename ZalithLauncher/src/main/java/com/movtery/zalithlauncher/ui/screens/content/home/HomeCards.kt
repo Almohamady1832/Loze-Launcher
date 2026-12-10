@@ -67,6 +67,7 @@ object HomeCards {
             minHeight = 4,
             maxHeight = 12
         ),
+        shape = RoundedCornerShape(20.dp),
         content = { cardId ->
             VersionCardContent(cardId)
         }
@@ -81,6 +82,7 @@ object HomeCards {
             minHeight = 4,
             maxHeight = 12
         ),
+        shape = RoundedCornerShape(20.dp),
         content = { cardId ->
             ServerCardContent(cardId)
         }

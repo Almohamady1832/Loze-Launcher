@@ -218,11 +218,13 @@ android {
     }
 
     signingConfigs {
+        // The Loze release key. It is never in the repository: CI decodes it from a
+        // repository secret into a file and points LOZE_KEYSTORE_FILE at it.
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+            storeFile = file(System.getenv("LOZE_KEYSTORE_FILE") ?: "loze_release.jks")
+            storePassword = getKeyFromLocal("LOZE_STORE_PASSWORD")
+            keyAlias = System.getenv("LOZE_KEY_ALIAS") ?: "loze"
+            keyPassword = getKeyFromLocal("LOZE_KEY_PASSWORD")
         }
         create("debugBuild") {
             storeFile = file("zalith_launcher_debug.jks")
@@ -233,14 +235,25 @@ android {
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        applicationId = "com.loze.launcher"
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
+        // Single-APK packaging: filter to the one ABI we build for instead of
+        // emitting an ABI split, so the output is always one standalone APK.
+        val singleAbi = when (projectArch) {
+            "arm" -> "armeabi-v7a"
+            "arm64" -> "arm64-v8a"
+            "x86" -> "x86"
+            "x86_64" -> "x86_64"
+            else -> null
+        }
+        if (singleAbi != null) {
+            ndk { abiFilters.add(singleAbi) }
+        }
     }
 
     buildTypes {
@@ -268,7 +281,7 @@ android {
     splits {
         val arch = projectArch.takeIf { it != "all" } ?: return@splits
         abi {
-            isEnable = true
+            isEnable = false
             reset()
             when (arch) {
                 "arm" -> include("armeabi-v7a")

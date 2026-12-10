@@ -18,7 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -31,7 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
@@ -66,8 +69,14 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.RendererSettingsSc
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.ui.theme.LozeTitle
+import com.movtery.zalithlauncher.ui.theme.SlabCyan
+import com.movtery.zalithlauncher.ui.theme.SlabPanel
+import com.movtery.zalithlauncher.ui.theme.SlabPlate
+import com.movtery.zalithlauncher.ui.theme.SlabText
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
+import com.movtery.zalithlauncher.utils.update.LozeUpdate
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 
 @Composable
@@ -119,6 +128,10 @@ private val settingItems = listOf(
     CategoryItem(NormalNavKey.Settings.AboutInfo, { CategoryIcon(R.drawable.ic_info_outlined, R.string.settings_tab_info_about) }, R.string.settings_tab_info_about, division = true)
 )
 
+/**
+ * The eight groups, as plates down the left. This is the one screen that keeps two
+ * panes, because a settings screen is a list of groups and the group you picked.
+ */
 @Composable
 private fun TabMenu(
     modifier: Modifier = Modifier,
@@ -126,47 +139,45 @@ private fun TabMenu(
     settingsScreenKey: TitledNavKey?,
     navigateTo: (TitledNavKey) -> Unit
 ) {
-    val ctx = rememberAnimatedContext(isVisible = isVisible)
-
     val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
-            .fadeEdge(scrollState)
-            .width(IntrinsicSize.Min)
-            .padding(start = 8.dp)
-            .animated(ctx, from = AnimatedDirection.Left)
+            .width(210.dp)
+            .padding(start = 12.dp, end = 4.dp)
             .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
-        settingItems.forEach { item ->
-            if (item.division) {
-                HorizontalDivider(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp)
-                        .fillMaxWidth(0.4f)
-                        .alpha(0.4f),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+        Spacer(modifier = Modifier.height(4.dp))
 
-            NavigationRailItem(
-                selected = settingsScreenKey == item.key,
-                onClick = {
-                    navigateTo(item.key)
-                },
-                icon = {
-                    item.icon()
-                },
-                label = {
-                    MarqueeText(
+        settingItems.forEach { item ->
+            val selected = settingsScreenKey == item.key
+
+            SlabPanel(
+                modifier = Modifier.fillMaxWidth(),
+                raised = selected,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                onClick = { navigateTo(item.key) }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .height(22.dp)
+                            .background(if (selected) SlabCyan else SlabPlate)
+                    )
+                    Text(
                         text = stringResource(item.textRes),
-                        style = MaterialTheme.typography.labelMedium
+                        style = LozeTitle,
+                        color = if (selected) SlabCyan else SlabText,
+                        maxLines = 1
                     )
                 }
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
+            }
         }
     }
 }
@@ -231,7 +242,13 @@ private fun NavigationUI(
                         settingsScreenKey = settingsScreenKey,
                         mainScreenKey = mainScreenKey,
                         checkUpdate = {
-                            eventViewModel.sendEvent(EventViewModel.Event.CheckUpdate)
+                            // Zalith's own upgrade feed is gone; send people to the
+                            // Loze releases page, which is where a new build lands.
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.OpenLink(
+                                    LozeUpdate.REPO_URL + "/releases"
+                                )
+                            )
                         },
                         onViewSponsors = {
                             eventViewModel.sendEvent(EventViewModel.Event.ShowSponsors)

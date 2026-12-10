@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Loze Launcher
+  ~ The grass block only: stays fixed at the centre. Split from the delivered splash mark.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 118.18,88.82 L 163.62,88.82 L 163.62,134.26 L 139.31,151.94 L 93.87,151.94 L 93.87,106.50 Z" />
+    <path
+        android:fillColor="#6B4526"
+        android:pathData="M 160.51,133.06 L 138.41,149.14 L 138.41,107.70 L 160.51,91.63 Z" />
+    <path
+        android:fillColor="#8B5E33"
+        android:pathData="M 96.98,149.14 L 138.41,149.14 L 138.41,107.70 L 96.98,107.70 Z" />
+    <path
+        android:fillColor="#3E7F26"
+        android:pathData="M 160.51,99.91 L 138.41,115.99 L 138.41,107.70 L 160.51,91.63 Z" />
+    <path
+        android:fillColor="#5DAF3C"
+        android:pathData="M 96.98,115.99 L 138.41,115.99 L 138.41,107.70 L 96.98,107.70 Z" />
+    <path
+        android:fillColor="#5DAF3C"
+        android:pathData="M 99.88,123.86 L 104.64,123.86 L 104.64,115.99 L 99.88,115.99 Z" />
+    <path
+        android:fillColor="#5DAF3C"
+        android:pathData="M 108.99,123.86 L 113.76,123.86 L 113.76,115.99 L 108.99,115.99 Z" />
+    <path
+        android:fillColor="#5DAF3C"
+        android:pathData="M 118.52,123.86 L 123.29,123.86 L 123.29,115.99 L 118.52,115.99 Z" />
+    <path
+        android:fillColor="#5DAF3C"
+        android:pathData="M 127.64,123.86 L 132.40,123.86 L 132.40,115.99 L 127.64,115.99 Z" />
+    <path
+        android:fillColor="#7ED957"
+        android:pathData="M 119.08,91.63 L 160.51,91.63 L 138.41,107.70 L 96.98,107.70 Z" />
+</vector>

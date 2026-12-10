@@ -129,7 +129,7 @@
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_dynamic">Dynamic (Android 12+)</string>
     <!-- Option of the theme color setting in launcher settings -->
-    <string name="theme_color_embermire">Embermire</string>
+    <string name="theme_color_embermire">Neon</string>
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_velvet_rose">Velvet Rose</string>
     <!-- Option of the theme color setting in launcher settings -->
@@ -3242,4 +3242,59 @@
     <string name="note_weaver_room_size">Room size</string>
     <!-- Parameter slider in the NoteWeaver reverb effect -->
     <string name="note_weaver_damping">Damping</string>
+    <string name="loze_unofficial_notice">Unofficial Modified Version</string>
+    <string name="loze_about_licence_title">Licence</string>
+    <string name="loze_about_licence_body">Loze Launcher is free software under the GNU General Public License, version 3 or later. You can use it, study it, change it and share it under that licence.</string>
+    <string name="loze_about_credits_title">Built on open source work</string>
+    <string name="loze_about_credits_body">This launcher stands on a great deal of other people\'s work: the FCL, HMCL, PCL2 and PojavLauncher projects, the BMCL API mirror, Modrinth, MCMOD, the Weblate translators, and the Mesa, GL4ES, LWJGL, SDL, OpenAL and Java runtimes it ships. Thank you to everyone who wrote and translated that code.</string>
+    <string name="loze_about_updates_body">Check whether a newer build is available.</string>
+
+    <string name="loze_rail_home">Home</string>
+    <string name="loze_rail_instances">Instances</string>
+    <string name="loze_rail_download">Download</string>
+    <string name="loze_rail_players">Players</string>
+    <string name="loze_rail_settings">Settings</string>
+    <string name="loze_home_launch">LAUNCH GAME</string>
+    <string name="loze_home_instances">YOUR INSTANCES</string>
+    <string name="loze_home_ready">Ready</string>
+    <string name="loze_home_more">More</string>
+    <string name="loze_home_no_instance">No instance yet</string>
+    <string name="loze_home_no_instance_hint">Install one to start playing</string>
+    <string name="loze_home_unknown_version">unknown</string>
+    <string name="loze_update_title">Update</string>
+    <string name="loze_update_available">is available</string>
+    <string name="loze_update_download">Download</string>
+    <string name="loze_update_later">Later</string>
+    <string name="loze_upstream_credit">Built on Zalith Launcher 2, Copyright (C) 2025-2026 MovTery and contributors. GPLv3 or later.</string>
+    <string name="loze_paths_title">Game paths</string>
+    <string name="loze_paths_add">Add a game folder</string>
+    <string name="loze_filter_all">All %1$d</string>
+    <string name="loze_filter_vanilla">Vanilla %1$d</string>
+    <string name="loze_filter_modloader">Mod loader %1$d</string>
+    <string name="loze_instance_menu">Instance menu</string>
+
+    <string name="loze_back">Back</string>
+    <string name="loze_instance_content">Content</string>
+    <string name="loze_instance_content_counts">%1$d mods · %2$d packs · %3$d saves</string>
+    <string name="loze_instance_files">Files</string>
+    <string name="loze_instance_settings">Instance settings</string>
+    <string name="loze_menu_launch">Launch game</string>
+    <string name="loze_menu_switch">Switch version</string>
+    <string name="loze_menu_summary">Edit summary</string>
+    <string name="loze_menu_icon">Custom icon</string>
+    <string name="loze_menu_rename">Rename</string>
+    <string name="loze_menu_export">Export</string>
+    <string name="loze_menu_delete">Delete instance</string>
+    <string name="loze_content_mods">Mods</string>
+    <string name="loze_content_saves">Saves</string>
+    <string name="loze_content_packs">Resource packs</string>
+    <string name="loze_content_shaders">Shaders</string>
+    <string name="loze_content_screenshots">Screenshots</string>
+    <string name="loze_content_servers">Servers</string>
+    <string name="loze_content_modify">Modify version</string>
+    <string name="loze_content_saves_folder">Open the saves folder</string>
+    <string name="loze_welcome_tagline">Minecraft: Java Edition on Android</string>
+    <string name="loze_welcome_start">START SETUP</string>
+    <string name="loze_home_tab_launch">Launch</string>
+    <string name="loze_home_tab_grid">Grid</string>
 </resources>

@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,6 +101,12 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.OtherLoginOperatio
 import com.movtery.zalithlauncher.ui.screens.content.elements.OtherServerLoginDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.ServerOperation
 import com.movtery.zalithlauncher.utils.copyText
+import com.movtery.zalithlauncher.ui.theme.LozeDisplay
+import com.movtery.zalithlauncher.ui.theme.LozeMonoLabel
+import com.movtery.zalithlauncher.ui.theme.SlabGrass
+import com.movtery.zalithlauncher.ui.theme.SlabMuted
+import com.movtery.zalithlauncher.ui.theme.SlabPrimaryButton
+import com.movtery.zalithlauncher.ui.theme.SlabText
 import com.movtery.zalithlauncher.viewmodel.AccountManageIntent
 import com.movtery.zalithlauncher.viewmodel.AccountManageViewModel
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -293,6 +301,28 @@ private fun ActionsLayout(
                     ?.inputStream()?.use { it.readBytes() }
             }
         }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = currentAccount?.username ?: stringResource(R.string.account_add_new_account),
+                style = LozeDisplay,
+                color = SlabText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = when {
+                    currentAccount == null -> stringResource(R.string.account_add_new_account)
+                    currentAccount.isMicrosoftAccount() -> stringResource(R.string.account_type_microsoft)
+                    else -> currentAccount.accountType ?: stringResource(R.string.account_type_local)
+                },
+                style = LozeMonoLabel,
+                color = if (currentAccount == null) SlabMuted else SlabGrass
+            )
+        }
+
         PetModelView(
             modifier = Modifier
                 .weight(1f)
@@ -303,16 +333,14 @@ private fun ActionsLayout(
             yaw = Math.toRadians(35.0).toFloat()
         )
 
-        //添加账号
-        ScalingActionButton(
-            modifier = Modifier
-                .fillMaxWidth(),
+        SlabPrimaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            height = 56.dp,
+            text = stringResource(R.string.account_add_new_account),
             onClick = {
                 actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
             }
-        ) {
-            MarqueeText(text = stringResource(R.string.account_add_new_account))
-        }
+        )
     }
 }
 

@@ -23,6 +23,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
@@ -68,6 +72,7 @@ import com.movtery.cardgrid.ui.CardGrid
 import com.movtery.cardgrid.ui.CardGridAutoScroll
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.utils.StartupTrace
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardSettingsHost
@@ -189,10 +194,16 @@ fun HomeGrid(
         }
     }
 
+    var gridLaidOut by remember { mutableStateOf(false) }
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .onGloballyPositioned { coordinates ->
+                if (!gridLaidOut) {
+                    gridLaidOut = true
+                    StartupTrace.mark("home grid laid out")
+                }
                 state.onViewportPositioned(
                     topPx = coordinates.positionInRoot().y,
                     heightPx = coordinates.size.height.toFloat()
@@ -229,11 +240,25 @@ fun HomeGrid(
                 containerColor = cardColor(),
                 contentColor = onCardColor(),
                 cardBackground = { base ->
-                    base.backgroundGlass(
-                        blur = LauncherSettings.backgroundBlur.state,
-                        color = cardColor(),
-                        enabled = true
-                    )
+                    // Loze card surface: the glass panel, a faint accent wash from the
+                    // top edge, and a hairline border instead of a shadow.
+                    base
+                        .backgroundGlass(
+                            blur = LauncherSettings.backgroundBlur.state,
+                            color = cardColor(),
+                            enabled = true
+                        )
+                        .background(
+                            Brush.verticalGradient(
+                                0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+                                0.55f to Color.Transparent
+                            )
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                            shape = MaterialTheme.shapes.large
+                        )
                 },
             )
         }

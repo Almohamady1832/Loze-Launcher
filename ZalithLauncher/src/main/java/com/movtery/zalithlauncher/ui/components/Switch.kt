@@ -1,41 +1,47 @@
 /*
- * Zalith Launcher 2
- * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ * Loze Launcher
+ * A fork of Zalith Launcher 2 (Copyright (C) 2025-2026 MovTery and contributors),
+ * licensed under the GNU General Public License v3.0 or later.
  */
 
 package com.movtery.zalithlauncher.ui.components
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.theme.SlabCyan
+import com.movtery.zalithlauncher.ui.theme.SlabKeyShape
+import com.movtery.zalithlauncher.ui.theme.SlabLine
+import com.movtery.zalithlauncher.ui.theme.SlabMuted
+import com.movtery.zalithlauncher.ui.theme.SlabOnCyan
+import com.movtery.zalithlauncher.ui.theme.SlabPlate
+import com.movtery.zalithlauncher.ui.theme.SlabRaised
 
+/**
+ * A slab switch: a cut-corner track with a square key that slides across it.
+ *
+ * The upstream switch was a Material pill with a round thumb and an X or a tick
+ * inside it. Nothing in this app is round, so the shape is the same slab as every
+ * other control, and the state reads from the colour: cyan means on.
+ *
+ * @param colors kept so existing callers compile; the palette comes from the theme
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun DefaultSwitch(
     checked: Boolean,
@@ -45,44 +51,41 @@ fun DefaultSwitch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null
 ) {
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        enabled = enabled,
-        thumbContent = {
-            val rotation by animateFloatAsState(
-                if (checked) 0.0f else -(180.0f)
-            )
-            Crossfade(
-                modifier = Modifier.rotate(rotation),
-                targetState = checked
-            ) {
-                Icon(
-                    modifier = Modifier.size(16.dp),
-                    painter = painterResource(
-                        if (it) R.drawable.ic_check else R.drawable.ic_close
-                    ),
-                    contentDescription = null,
-                    tint = colors.trackColor(enabled, checked)
-                )
-            }
-        },
-        colors = colors,
-        interactionSource = interactionSource
+    val travel by animateDpAsState(
+        targetValue = if (checked) 26.dp else 0.dp,
+        label = "slabSwitchTravel"
     )
-}
-
-/**
- * Represents the color used for the switch's track, depending on [enabled] and [checked].
- *
- * @param enabled whether the [Switch] is enabled or not
- * @param checked whether the [Switch] is checked or not
- */
-@Stable
-private fun SwitchColors.trackColor(enabled: Boolean, checked: Boolean): Color =
-    if (enabled) {
-        if (checked) checkedTrackColor else uncheckedTrackColor
-    } else {
-        if (checked) disabledCheckedTrackColor else disabledUncheckedTrackColor
+    val track = when {
+        !enabled -> SlabPlate
+        checked -> SlabCyan
+        else -> SlabRaised
     }
+    // The key stays visible when the switch is disabled; a dark key on a dark
+    // track read as a hole rather than a control.
+    val key = if (checked) SlabOnCyan else SlabMuted
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+
+    Box(
+        modifier = modifier
+            .size(width = 58.dp, height = 32.dp)
+            .clip(SlabKeyShape)
+            .background(track)
+            .border(1.dp, SlabLine, SlabKeyShape)
+            .clickable(
+                interactionSource = source,
+                indication = null,
+                enabled = enabled,
+                onClick = { onCheckedChange(!checked) }
+            )
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 4.dp)
+                .offset(x = travel)
+                .size(24.dp)
+                .clip(SlabKeyShape)
+                .background(key)
+        )
+    }
+}

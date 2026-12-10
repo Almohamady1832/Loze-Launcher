@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import android.os.Environment
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -76,6 +78,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.TaskSystem
+import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.path.PathManager
@@ -83,6 +86,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.components.LozeUpdateDialog
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
@@ -95,6 +99,9 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.AccountManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
+import com.movtery.zalithlauncher.ui.screens.content.elements.GamePathOperation
+import com.movtery.zalithlauncher.ui.screens.home.LozeHomeScreen
+import com.movtery.zalithlauncher.ui.screens.home.LozeInstancesScreen
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
@@ -102,14 +109,20 @@ import com.movtery.zalithlauncher.ui.screens.content.MultiplayerScreen
 import com.movtery.zalithlauncher.ui.screens.content.SettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.VersionExportScreen
 import com.movtery.zalithlauncher.ui.screens.content.VersionSettingsScreen
-import com.movtery.zalithlauncher.ui.screens.content.VersionsManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.WebViewScreen
 import com.movtery.zalithlauncher.ui.screens.content.addoninfo.AddonInfoScreen
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
+import com.movtery.zalithlauncher.ui.screens.content.navigateToFileSelector
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.ui.screens.main.LozeRail
+import com.movtery.zalithlauncher.ui.screens.main.LozeRailAccount
+import com.movtery.zalithlauncher.ui.screens.main.LozeRailDivider
+import com.movtery.zalithlauncher.ui.screens.main.LozeShellHeader
+import com.movtery.zalithlauncher.ui.screens.main.LozeStop
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
+import com.movtery.zalithlauncher.ui.theme.SlabChip
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalTitleText
 import com.movtery.zalithlauncher.ui.theme.onBackgroundColor
@@ -117,6 +130,8 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
 import com.movtery.zalithlauncher.utils.festival.LocalFestivals
 import com.movtery.zalithlauncher.utils.file.formatFileSize
+import com.movtery.zalithlauncher.utils.update.LozeRelease
+import com.movtery.zalithlauncher.utils.update.LozeUpdate
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.LocalBackgroundViewModel
@@ -158,6 +173,24 @@ fun MainScreen(
     val mainScreenKey = screenBackStackModel.mainScreen.currentKey
     val inLauncherScreen = mainScreenKey == null || mainScreenKey is NormalNavKey.LauncherMain
 
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+
+    val railStop = when (mainScreenKey) {
+        is NormalNavKey.VersionsManager, is NestedNavKey.VersionSettings, is NestedNavKey.VersionExport -> LozeStop.Instances
+        is NestedNavKey.Download, is NestedNavKey.AddonInfo -> LozeStop.Download
+        is NormalNavKey.Multiplayer -> LozeStop.Players
+        is NestedNavKey.Settings, is NormalNavKey.AccountManager -> LozeStop.Settings
+        else -> LozeStop.Home
+    }
+
+    // The published version check. Runs once per launch, off the main thread, and
+    // stays silent when it cannot reach the network.
+    val context = LocalContext.current
+    var availableUpdate by remember { mutableStateOf<LozeRelease?>(null) }
+    LaunchedEffect(Unit) {
+        availableUpdate = LozeUpdate.checkForUpdate(context)
+    }
+
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
     val launcherBackgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state.toFloat() / 100f
 
@@ -170,65 +203,90 @@ fun MainScreen(
         color = backgroundColor,
         contentColor = onBackgroundColor()
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
         ) {
-            TopBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp),
-                mainScreenKey = mainScreenKey,
-                inLauncherScreen = inLauncherScreen,
-                taskRunning = taskRunning,
-                isTasksExpanded = isTaskMenuExpanded,
-                contentColor = onBackgroundColor(),
-                onScreenBack = {
-                    screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
-                },
-                toMainScreen = toMainScreen,
-                toSettingsScreen = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = screenBackStackModel.settingsScreen
-                    )
-                },
-                toDownloadScreen = {
-                    screenBackStackModel.navigateToDownload()
-                },
-                toMultiplayerScreen = {
-                    screenBackStackModel.mainScreen.removeAndNavigateTo(
-                        removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Multiplayer
-                    )
-                },
-                openFileManager = {
-                    eventViewModel.sendEvent(
-                        EventViewModel.Event.OpenFileManager(
-                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+            LozeRail(
+                selected = railStop,
+                onSelect = { stop ->
+                    when (stop) {
+                        LozeStop.Home -> toMainScreen()
+                        LozeStop.Instances -> screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = NormalNavKey.VersionsManager
                         )
+                        LozeStop.Download -> screenBackStackModel.navigateToDownload()
+                        LozeStop.Players -> screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = NormalNavKey.Multiplayer
+                        )
+                        LozeStop.Settings -> screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = screenBackStackModel.settingsScreen
+                        )
+                    }
+                },
+                footer = {
+                    LozeRailAccount(
+                        onClick = {
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = NormalNavKey.AccountManager()
+                            )
+                        }
                     )
-                },
-                changeExpandedState = {
-                    changeTasksExpandedState()
-                },
+                }
             )
+
+            LozeRailDivider()
+
+            availableUpdate?.let { release ->
+                LozeUpdateDialog(
+                    release = release,
+                    onDismiss = { availableUpdate = null },
+                    onDownload = { url ->
+                        eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
+                    }
+                )
+            }
 
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxHeight()
                     .weight(1f)
             ) {
-                NavStateHost(rootKey = screenBackStackModel.mainScreen) {
-                    NavigationUI(
-                        modifier = Modifier.fillMaxSize(),
-                        screenBackStackModel = screenBackStackModel,
-                        toMainScreen = toMainScreen,
-                        eventViewModel = eventViewModel,
-                        modpackImportViewModel = modpackImportViewModel,
-                        modifyVersionViewModel = modifyVersionViewModel,
-                        submitError = submitError
-                    )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // The Instances and Download screens draw their own heading, so the
+                    // shell's breadcrumb above them only repeated the name in upstream's
+                    // wording ("Version List" over "Instances").
+                    val screenDrawsOwnHeader = mainScreenKey is NormalNavKey.VersionsManager ||
+                        mainScreenKey is NestedNavKey.Download
+                    if (!inLauncherScreen && !screenDrawsOwnHeader) {
+                        LozeShellHeader(
+                            title = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
+                                ?: mainScreenKey?.title,
+                            onBack = { backDispatcher?.onBackPressed() }
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    ) {
+                        NavStateHost(rootKey = screenBackStackModel.mainScreen) {
+                            NavigationUI(
+                                modifier = Modifier.fillMaxSize(),
+                                screenBackStackModel = screenBackStackModel,
+                                toMainScreen = toMainScreen,
+                                eventViewModel = eventViewModel,
+                                modpackImportViewModel = modpackImportViewModel,
+                                modifyVersionViewModel = modifyVersionViewModel,
+                                submitError = submitError
+                            )
+                        }
+                    }
                 }
 
                 TaskMenu(
@@ -528,32 +586,82 @@ private fun NavigationUI(
             popTransitionSpec = rememberTransitionSpec(),
             entryProvider = entryProvider {
                 entry<NormalNavKey.LauncherMain> {
-                    LauncherScreen(
-                        backStackViewModel = screenBackStackModel,
-                        navigateToVersions = navigateToVersions,
-                        onLaunchGame = { version ->
-                            eventViewModel.sendEvent(
-                                EventViewModel.Event.Launch.Game(version)
+                    // Two homes, one switch: the launch focus, and the card grid the
+                    // old home had, kept exactly as it was.
+                    var showGrid by remember { mutableStateOf(false) }
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 20.dp, top = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SlabChip(
+                                text = stringResource(R.string.loze_home_tab_launch),
+                                selected = !showGrid,
+                                onClick = { showGrid = false }
                             )
-                        },
-                        onQuickPlayServer = { version, address ->
-                            val target = (version ?: VersionsManager.currentVersion.value)?.takeIf { it.isValid() }
-                            if (target != null) {
-                                eventViewModel.sendEvent(
-                                    EventViewModel.Event.Launch.PlayServer(target, address)
-                                )
-                            } else {
-                                eventViewModel.sendToast(androidText(R.string.game_launch_no_version))
-                                screenBackStackModel.mainScreen.navigateTo(NormalNavKey.VersionsManager)
-                            }
-                        },
-                        onOpenLink = {
-                            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(it))
-                        },
-                        startGuideOnce = { keys ->
-                            eventViewModel.sendStartGuideOnce(keys)
+                            SlabChip(
+                                text = stringResource(R.string.loze_home_tab_grid),
+                                selected = showGrid,
+                                onClick = { showGrid = true }
+                            )
                         }
-                    )
+
+                        if (showGrid) {
+                            LauncherScreen(
+                                backStackViewModel = screenBackStackModel,
+                                navigateToVersions = navigateToVersions,
+                                onLaunchGame = { version ->
+                                    eventViewModel.sendEvent(
+                                        EventViewModel.Event.Launch.Game(version)
+                                    )
+                                },
+                                onQuickPlayServer = { version, address ->
+                                    val target = (version ?: VersionsManager.currentVersion.value)
+                                        ?.takeIf { it.isValid() }
+                                    if (target != null) {
+                                        eventViewModel.sendEvent(
+                                            EventViewModel.Event.Launch.PlayServer(target, address)
+                                        )
+                                    } else {
+                                        eventViewModel.sendToast(
+                                            androidText(R.string.game_launch_no_version)
+                                        )
+                                        screenBackStackModel.mainScreen.navigateTo(
+                                            NormalNavKey.VersionsManager
+                                        )
+                                    }
+                                },
+                                onOpenLink = {
+                                    eventViewModel.sendEvent(
+                                        EventViewModel.Event.OpenLink(it)
+                                    )
+                                },
+                                startGuideOnce = { keys ->
+                                    eventViewModel.sendStartGuideOnce(keys)
+                                }
+                            )
+                        } else {
+                            LozeHomeScreen(
+                                onLaunch = { version ->
+                                    eventViewModel.sendEvent(
+                                        EventViewModel.Event.Launch.Game(version)
+                                    )
+                                },
+                                onOpenInstances = {
+                                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                        removes = screenBackStackModel.clearBeforeNavKeys,
+                                        screenKey = NormalNavKey.VersionsManager
+                                    )
+                                },
+                                onOpenInstance = { version ->
+                                    navigateToVersions(version)
+                                }
+                            )
+                        }
+                    }
                 }
                 entry<NestedNavKey.Settings> { key ->
                     SettingsScreen(
@@ -592,12 +700,46 @@ private fun NavigationUI(
                     )
                 }
                 entry<NormalNavKey.VersionsManager> {
-                    VersionsManageScreen(
-                        backScreenViewModel = screenBackStackModel,
-                        navigateToVersions = navigateToVersions,
-                        navigateToExport = navigateToExport,
-                        eventViewModel = eventViewModel,
+                    // The Loze instance list replaces the upstream two-pane manager.
+                    // Nothing it offered is dropped: the paths dialog still adds a path
+                    // through the same file selector, install still goes to Download,
+                    // and the list still refreshes from disk when the screen opens.
+                    var gamePathOperation by remember {
+                        mutableStateOf<GamePathOperation>(GamePathOperation.None)
+                    }
+
+                    GamePathOperation(
+                        gamePathOperation = gamePathOperation,
+                        changeState = { gamePathOperation = it },
                         submitError = submitError
+                    )
+
+                    LaunchedEffect(Unit) {
+                        if (!VersionsManager.isRefreshing.value) {
+                            VersionsManager.refresh("LozeInstancesScreen")
+                        }
+                    }
+
+                    LozeInstancesScreen(
+                        onOpenInstance = { version -> navigateToVersions(version) },
+                        onLaunch = { version ->
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.Launch.Game(version)
+                            )
+                        },
+                        onInstall = {
+                            screenBackStackModel.navigateToDownload()
+                        },
+                        onAddPath = {
+                            backStack.navigateToFileSelector(
+                                startPath = Environment.getExternalStorageDirectory().absolutePath,
+                                selectFile = false,
+                                saveKey = NormalNavKey.VersionsManager,
+                                canSelect = { !GamePathManager.isForbiddenGamePath(it) }
+                            ) { path ->
+                                gamePathOperation = GamePathOperation.AddNewPath(path)
+                            }
+                        }
                     )
                 }
                 entry<NormalNavKey.FileSelector> { key ->
@@ -618,7 +760,14 @@ private fun NavigationUI(
                             navigateToExport(key.version)
                         },
                         eventViewModel = eventViewModel,
-                        submitError = submitError
+                        submitError = submitError,
+                        onSwitchVersion = { picked ->
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                remove = NestedNavKey.VersionSettings::class,
+                                screenKey = NestedNavKey.VersionSettings(picked),
+                                useClassEquality = true
+                            )
+                        }
                     )
                 }
                 entry<NestedNavKey.VersionExport> { key ->

@@ -75,6 +75,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.ShadersManagerScre
 import com.movtery.zalithlauncher.ui.screens.content.versions.VersionConfigScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.VersionOverViewScreen
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
+import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -93,7 +94,8 @@ fun VersionSettingsScreen(
     backToMainScreen: () -> Unit,
     onExportModpack: () -> Unit,
     eventViewModel: EventViewModel,
-    submitError: (ErrorViewModel.ThrowableMessage) -> Unit
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onSwitchVersion: (Version) -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -116,13 +118,6 @@ fun VersionSettingsScreen(
             currentKey = backScreenViewModel.mainScreen.currentKey
         ) { isVisible ->
             Row(modifier = Modifier.fillMaxSize()) {
-                TabMenu(
-                    isVisible = isVisible,
-                    backStack = key.backStack,
-                    versionsScreenKey = key.currentKey,
-                    modifier = Modifier.fillMaxHeight()
-                )
-
                 NavigationUI(
                     modifier = Modifier.fillMaxHeight(),
                     key = key,
@@ -148,7 +143,8 @@ fun VersionSettingsScreen(
                         }
                     },
                     eventViewModel = eventViewModel,
-                    submitError = submitError
+                    submitError = submitError,
+                    onSwitchVersion = onSwitchVersion
                 )
             }
         }
@@ -232,7 +228,8 @@ private fun NavigationUI(
     version: Version,
     onModify: (ModifyPayload) -> Unit,
     eventViewModel: EventViewModel,
-    submitError: (ErrorViewModel.ThrowableMessage) -> Unit
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onSwitchVersion: (Version) -> Unit
 ) {
     val mainScreenKey = backScreenViewModel.mainScreen.currentKey
 
@@ -254,12 +251,21 @@ private fun NavigationUI(
             popTransitionSpec = rememberTransitionSpec(),
             entryProvider = entryProvider {
                 entry<NormalNavKey.Versions.OverView> {
-                    VersionOverViewScreen(
-                        mainScreenKey = mainScreenKey,
-                        versionsScreenKey = versionsScreenKey,
-                        backToMainScreen = backToMainScreen,
-                        onExport = onExport,
+                    LozeInstanceScreen(
                         version = version,
+                        onBack = backToMainScreen,
+                        onLaunch = {
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.Launch.Game(version)
+                            )
+                        },
+                        onOpen = { key ->
+                            backStack.navigateTo(key)
+                        },
+                        onSwitchVersion = { picked ->
+                            onSwitchVersion(picked)
+                        },
+                        onExport = onExport,
                         eventViewModel = eventViewModel,
                         submitError = submitError
                     )
