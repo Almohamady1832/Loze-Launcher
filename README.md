@@ -10,7 +10,7 @@ Zalith Launcher team, and problems with Loze should not be reported to them.
 
 ## Install
 
-1. Open the [Releases](../../releases) page and download `LozeLauncher-0.1.0.apk`.
+1. Open the [Releases](../../releases) page and download `LozeLauncher-0.1.2.apk`.
 2. Open the file on your phone. Android asks once for permission to install apps from your browser or
    file manager; allow it for that app.
 3. Start Loze, let it unpack the files it needs on first launch, then install a Minecraft version from

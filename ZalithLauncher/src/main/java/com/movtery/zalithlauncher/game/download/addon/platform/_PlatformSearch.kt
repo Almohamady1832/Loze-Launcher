@@ -107,10 +107,11 @@ suspend fun <E: AbstractPlatformSearcher, T> mirroredPlatformSearcher(
 }
 
 /**
- * 镜像源只能在中国地区使用
+ * Loze: this fork ships no CurseForge API key, so the mirror is available everywhere and the
+ * official API stays behind it as the fallback. Upstream only enables the mirror in mainland China.
  */
 fun mirroredCurseForgeSource(
-    enabledMirror: Boolean = isChinaMainland()
+    enabledMirror: Boolean = true
 ): List<CurseForgeSearcher> {
     val source = resolveMirrorPriority(LauncherSettings.addonPlatformSource.getValue(), mainland = enabledMirror)
     val mirrorSource = mirrorCurseForgeSearcher.takeIf { enabledMirror }
