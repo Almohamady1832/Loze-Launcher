@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="release-pending">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45,7 +45,8 @@
     </nav>
     <div class="nav__actions">
       <a class="btn btn--ghost btn--sm" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">Source<span class="btn__ext" aria-hidden="true">↗</span></a>
-      <a class="btn btn--primary btn--sm magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">Download APK</a>
+      <a class="btn btn--primary btn--sm magnet cta-live" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">Download APK</a>
+      <button class="btn btn--primary btn--sm btn--pending cta-pending" type="button" disabled>Coming soon</button>
     </div>
   </div>
 </header>
@@ -72,10 +73,14 @@
         whole interface is built for a phone held sideways.
       </p>
       <div class="hero__actions">
-        <a class="btn btn--primary btn--lg magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
+        <a class="btn btn--primary btn--lg magnet cta-live" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
           Download the APK
           <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
         </a>
+        <button class="btn btn--primary btn--lg btn--pending cta-pending" type="button" disabled>
+          Coming soon
+          <span class="btn__tag mono">APK not published</span>
+        </button>
         <a class="btn btn--ghost btn--lg" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">
           View the source
           <span class="btn__ext" aria-hidden="true">↗</span>
@@ -338,12 +343,16 @@
         <div class="dl__copy">
           <p class="eyebrow">04 — Download</p>
           <h2 class="h2">Ready to launch?</h2>
-          <p class="dl__lede">The APK is published on the project's GitHub releases page. Download it on your phone, allow the install, sign in or add an offline account, and start a game.</p>
+          <p class="dl__lede">The APK is not published yet. The moment the release lands, this button becomes the download, and the three steps beside it are all installing it takes.</p>
           <div class="dl__actions">
-            <a class="btn btn--primary btn--lg magnet" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
+            <a class="btn btn--primary btn--lg magnet cta-live" href="https://github.com/Almohamady1832/Loze-Launcher/releases/latest" target="_blank" rel="noopener">
               Download the APK
               <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
             </a>
+            <button class="btn btn--primary btn--lg btn--pending cta-pending" type="button" disabled>
+              Coming soon
+              <span class="btn__tag mono">APK not published</span>
+            </button>
             <a class="btn btn--ghost btn--lg" href="https://github.com/Almohamady1832/Loze-Launcher" target="_blank" rel="noopener">Releases &amp; source<span class="btn__ext" aria-hidden="true">↗</span></a>
           </div>
           <p class="dl__note mono">Android · landscape · GPL-3.0 · free</p>
