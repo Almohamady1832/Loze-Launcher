@@ -1,6 +1,6 @@
 {
-  "versionName": "0.1.2",
-  "versionCode": 3,
-  "apk": "https://github.com/Almohamady1832/Loze-Launcher/releases/download/v0.1.2/LozeLauncher-0.1.2.apk",
-  "notes": "CurseForge downloads work now."
+  "versionName": "0.1.3",
+  "versionCode": 4,
+  "apk": "https://github.com/Almohamady1832/Loze-Launcher/releases/download/v0.1.3/LozeLauncher-0.1.3.apk",
+  "notes": "CurseForge mod search works. The slanted corner follows the layout direction."
 }
